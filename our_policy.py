@@ -71,21 +71,25 @@ class BufferBasedPolicy:
     algo = 'b1'
     RESERVOIR_S, CUSHION_S = 1.0, 7.0
 
+    def __init__(self, reservoir_s=None, cushion_s=None):
+        self.reservoir_s = self.RESERVOIR_S if reservoir_s is None else reservoir_s
+        self.cushion_s = self.CUSHION_S if cushion_s is None else cushion_s
+
     def act(self, state) -> dict:
         B = float(state[1])
         lo, hi = BITRATE_MBPS[1], BITRATE_MBPS[20]
-        if B <= self.RESERVOIR_S:
+        if B <= self.reservoir_s:
             target = lo
-        elif B >= self.RESERVOIR_S + self.CUSHION_S:
+        elif B >= self.reservoir_s + self.cushion_s:
             target = hi
         else:
-            target = lo + (B - self.RESERVOIR_S) / self.CUSHION_S * (hi - lo)
+            target = lo + (B - self.reservoir_s) / self.cushion_s * (hi - lo)
         k = max(k for k in range(1, 21) if BITRATE_MBPS[k] <= target + 1e-12)
         return dict(k=k, v=1.0, v_idx=1, x=0)
 
     @property
     def info(self) -> dict:
-        return dict(algo=self.algo, ckpt=f'B1 buffer-based (reservoir {self.RESERVOIR_S:g} s, cushion {self.CUSHION_S:g} s)', speeds=[1.0])
+        return dict(algo=self.algo, ckpt=f'B1 buffer-based (reservoir {self.reservoir_s:g} s, cushion {self.cushion_s:g} s)', speeds=[1.0])
 
 
 class DashjsPolicy:
@@ -100,7 +104,8 @@ class DashjsPolicy:
         return dict(algo=self.algo, ckpt='dash.js 4.7.4 default ABR (throughput + BOLA rules)', speeds=[1.0])
 
 
-def load_policy(algo: str, model_snr: int, mode: str = 'sample', seed: int = 0, models_dir: str | None = None):
+def load_policy(algo: str, model_snr: int, mode: str = 'sample', seed: int = 0,
+                models_dir: str | os.PathLike | None = None, *, b1_reservoir=None, b1_cushion=None):
     algo = str(algo).lower()
     if algo == 'proposed':
         if int(model_snr) not in MODEL_SNRS:
@@ -110,7 +115,7 @@ def load_policy(algo: str, model_snr: int, mode: str = 'sample', seed: int = 0, 
             raise FileNotFoundError(p)
         return ActorPolicy(p, mode=mode, seed=seed, model_snr=int(model_snr))
     if algo == 'b1':
-        return BufferBasedPolicy()
+        return BufferBasedPolicy(b1_reservoir, b1_cushion)
     if algo == 'dashjs':
         return DashjsPolicy()
     raise ValueError(f'algo ∈ {ALGOS}')
