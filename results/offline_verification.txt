@@ -1,0 +1,9 @@
+[tau code, reward original] 30 episodes, 9000 chunks (749 skipped): max |difference| state 0.00e+00, u 0.00e+00, p 0.00e+00, d 0.00e+00, tau 0.00e+00, reward 1.42e-14
+PASS
+[tau true, reward latency_aware] 30 episodes, 9000 chunks (749 skipped): max |difference| state 0.00e+00, u 0.00e+00, p 0.00e+00, d 0.00e+00, tau 0.00e+00, reward 0.00e+00
+PASS
+PASS: 25 dB actor (true, latency_aware)
+PASS: 30 dB actor (true, latency_aware)
+PASS: 35 dB actor (true, latency_aware)
+PASS: 40 dB actor (true, latency_aware)
+PASS: 45 dB actor (true, latency_aware)
